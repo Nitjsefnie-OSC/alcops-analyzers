@@ -55,6 +55,13 @@ jobs:
         path: ${{ runner.temp }}/TargetFramework.json
         key: tfm-json-${{ github.run_id }}
         restore-keys: tfm-json-
+    - name: Name the target framework of SDKs without a TargetFrameworkAttribute
+      shell: bash
+      run: |
+        # Get-BC-DevTools.ps1 writes "unknown" for SDKs before 16.0 when it has no older cache. They are netstandard2.0.
+        if [ -f "${{ runner.temp }}/TargetFramework.json" ]; then
+          sed -i 's/"unknown"/"netstandard2.0"/' "${{ runner.temp }}/TargetFramework.json"
+        fi
     - name: Get BC DevTools
       id: get-bc-devtools
       uses: ./.github/actions/get-bc-devtools
